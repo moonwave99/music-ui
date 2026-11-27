@@ -1,6 +1,6 @@
 import { ensureElements, ensureSelection } from "@music-ui/core";
 import { initOscillator, type InitOscillatorParams } from "./init";
-import { OscPlayer } from "./OscPlayer";
+import { isOscPlayer } from "./OscPlayer";
 import { Oscilloscope } from "./Oscilloscope";
 
 const cssClasses = {
@@ -29,9 +29,7 @@ export function initOscillatorWithOscilloscope<T extends HTMLElement>(
     ...params,
   };
 
-  if (!(player instanceof OscPlayer)) {
-    throw new Error("You must pass an OscPlayer instance");
-  }
+  isOscPlayer(player);
 
   ensureSelection(selection).forEach((element, index) => {
     const id = element.dataset.id || `${index + 1}`;

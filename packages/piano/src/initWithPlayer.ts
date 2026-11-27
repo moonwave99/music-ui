@@ -4,6 +4,7 @@ import {
   Player,
   ensureElements,
   initPlaybackControls,
+  isPlayer,
 } from "@music-ui/core";
 import {
   DEFAULT_PIANO_OPTIONS,
@@ -30,9 +31,7 @@ export function initPianoWithPlayer<T extends HTMLElement>(
 ) {
   const { selection, player } = { ...DEFAULT_OPTIONS, ...params };
 
-  if (!(player instanceof Player)) {
-    throw new Error("You must pass a Player instance");
-  }
+  isPlayer(player);
 
   ensureSelection(selection).forEach((element, index) => {
     const id = element.dataset.id || `${index + 1}`;

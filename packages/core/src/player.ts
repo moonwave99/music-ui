@@ -309,6 +309,9 @@ export class Player {
     );
     return this;
   }
+  get [Symbol.toStringTag]() {
+    return "Player";
+  }
   private updatePlayedNotes(notes: string[], voice: number) {
     this.playedNotes = this.playedNotes.map((x, index) =>
       index === voice ? notes : x,
@@ -388,5 +391,11 @@ export class Player {
         notes,
       ),
     );
+  }
+}
+
+export function isPlayer(player: unknown): asserts player is Player {
+  if (!player || player.toString() !== "[object Player]") {
+    throw new Error("You must pass a Player instance");
   }
 }

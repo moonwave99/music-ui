@@ -3,6 +3,7 @@ import {
   ensureElements,
   ensureSelection,
   initPlaybackControls,
+  isPlayer,
   Player,
 } from "@music-ui/core";
 
@@ -38,9 +39,9 @@ export function initChordsWithPlayer<T extends HTMLElement>(
     playedNoteColor: DEFAULT_COLORS.highlightFill,
     ...params,
   };
-  if (!(player instanceof Player)) {
-    throw new Error("You must pass a Player instance");
-  }
+
+  isPlayer(player);
+
   ensureSelection(selection).map((element, index) => {
     const id = element.dataset.id || `chord-${index + 1}`;
 

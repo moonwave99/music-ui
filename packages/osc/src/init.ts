@@ -4,7 +4,7 @@ import {
   type ElementOrSelector,
 } from "@music-ui/core";
 import { Oscillator, DEFAULT_OSCILLATOR_PARAMS } from "./oscillator";
-import { OscPlayer } from "./OscPlayer";
+import { OscPlayer, isOscPlayer } from "./OscPlayer";
 
 /**
  * The params expected by the `initOscillator` function.
@@ -28,9 +28,7 @@ export function initOscillator<T extends HTMLElement>(
 ) {
   const { selection, player } = { ...DEFAULT_OPTIONS, ...params };
 
-  if (!(player instanceof OscPlayer)) {
-    throw new Error("You must pass an OscPlayer instance");
-  }
+  isOscPlayer(player);
 
   ensureSelection(selection).forEach((element, index) => {
     new Oscillator({

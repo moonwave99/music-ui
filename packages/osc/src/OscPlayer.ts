@@ -178,4 +178,13 @@ export class OscPlayer {
 
     return this;
   }
+  get [Symbol.toStringTag]() {
+    return "OscPlayer";
+  }
+}
+
+export function isOscPlayer(player: unknown): asserts player is OscPlayer {
+  if (!player || player.toString() !== "[object OscPlayer]") {
+    throw new Error("You must pass an OscPlayer instance");
+  }
 }

@@ -2,6 +2,7 @@ import {
   ensureSelection,
   extractElementOptions,
   Player,
+  isPlayer,
   getAbcScore,
   type ElementOrSelector,
   joinVoices,
@@ -43,9 +44,7 @@ export function initABCScoreWithPlayer<T extends HTMLElement>(
 ) {
   const { selection, player, abcOptions } = { ...DEFAULT_OPTIONS, ...params };
 
-  if (!(player instanceof Player)) {
-    throw new Error("You must pass a Player instance");
-  }
+  isPlayer(player);
 
   ensureSelection(selection as ElementOrSelector<T>).forEach(
     (element, index) => {
