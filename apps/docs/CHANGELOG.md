@@ -1,5 +1,17 @@
 # docs
 
+## 0.1.23
+
+### Patch Changes
+
+- Updated dependencies [cc985aa]
+  - @music-ui/piano@0.17.3
+  - @music-ui/core@0.17.3
+  - @music-ui/abc@0.17.4
+  - @music-ui/osc@0.18.1
+  - @music-ui/react@0.17.4
+  - @music-ui/fretboard@0.17.3
+
 ## 0.1.22
 
 ### Patch Changes

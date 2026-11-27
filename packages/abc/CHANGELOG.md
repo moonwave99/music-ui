@@ -1,5 +1,14 @@
 # @music-ui/abc
 
+## 0.17.4
+
+### Patch Changes
+
+- cc985aa: Fix module instanceof problem
+- Updated dependencies [cc985aa]
+  - @music-ui/piano@0.17.3
+  - @music-ui/core@0.17.3
+
 ## 0.17.3
 
 ### Patch Changes

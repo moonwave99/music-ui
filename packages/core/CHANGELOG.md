@@ -1,5 +1,11 @@
 # @music-ui/core
 
+## 0.17.3
+
+### Patch Changes
+
+- cc985aa: Fix module instanceof problem
+
 ## 0.17.2
 
 ### Patch Changes

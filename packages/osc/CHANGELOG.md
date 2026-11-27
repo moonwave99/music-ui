@@ -1,5 +1,13 @@
 # @music-ui/osc
 
+## 0.18.1
+
+### Patch Changes
+
+- cc985aa: Fix module instanceof problem
+- Updated dependencies [cc985aa]
+  - @music-ui/core@0.17.3
+
 ## 0.18.0
 
 ### Minor Changes
