@@ -1,6 +1,5 @@
-import { use, useLayoutEffect, useRef } from "react";
-import { initABCScoreWithPlayer } from "@music-ui/abc";
-import { PlayerContext } from "@music-ui/react";
+import { useLayoutEffect, useRef } from "react";
+import { initABCScore } from "@music-ui/abc";
 import { getDataAttributes } from "./utils";
 
 const scores = [
@@ -65,39 +64,33 @@ cc ee gg cc ee gg|dd ff aa dd ff [L:1/32]aaaa|
     `,
   },
   {
+    options: {
+      showPiano: true,
+      startOctave: 2,
+      showOctaves: true,
+    },
     content: `
+T: Multiple Staves Test    
 M:1/1
 Q:200
 L:1/1
 %%staves {V1 V2}
 V:V1 clef=treble
 V:V2 clef=bass
-[V:V1] [EGc]
-[V:V2] [C,,C,]
+[V:V1] [EGc]   | [DGB]   | [EGc]   ||
+[V:V2] [G,,G,] | [G,,G,] | [C,,C,] ||
     `,
   },
 ];
 
 export function VanillaABCScore() {
-  const playerContext = use(PlayerContext);
-  if (!playerContext) {
-    throw new Error("usePlayer has to be used within a <PlayerProvider>");
-  }
-  const { player } = playerContext;
-
   const ref = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
 
   useLayoutEffect(() => {
-    if (!player || !firstRender.current) {
-      return;
-    }
-    firstRender.current = false;
-    initABCScoreWithPlayer({
+    initABCScore({
       selection: ref.current!.querySelectorAll<HTMLElement>(".abc-score"),
-      player,
     });
-  }, [player]);
+  }, []);
 
   return (
     <div ref={ref}>

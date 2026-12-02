@@ -4,6 +4,7 @@ import { IoPlay, IoMusicalNotes, IoStop, IoPause } from "react-icons/io5";
 import { VscDebugRestart } from "react-icons/vsc";
 
 export { VanillaABCScore } from "./VanillaABCScore";
+export { VanillaABCScoreWithPlayer } from "./VanillaABCScoreWithPlayer";
 export { VanillaPianoWithPlayer } from "./VanillaPianoWithPlayer";
 export { VanillaChords } from "./VanillaChords";
 export { VanillaChordsWithPlayer } from "./VanillaChordsWithPlayer";
