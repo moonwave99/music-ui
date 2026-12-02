@@ -1,13 +1,12 @@
 import {
-  ensureSelection,
   extractElementOptions,
   Player,
   isPlayer,
   getAbcScore,
-  type ElementOrSelector,
   joinVoices,
   ensureElements,
   isTimeSignatureUnary,
+  initElements,
 } from "@music-ui/core";
 import { DEFAULT_PIANO_OPTIONS, Piano, PianoOptions } from "@music-ui/piano";
 import { ABCScore, cssClasses, DEFAULT_ABC_SCORE_OPTIONS } from "./abcScore";
@@ -46,10 +45,10 @@ export function initABCScoreWithPlayer<T extends HTMLElement>(
 
   isPlayer(player);
 
-  ensureSelection(selection as ElementOrSelector<T>).forEach(
-    (element, index) => {
+  initElements({
+    selection,
+    init: (element, index) => {
       const id = element.dataset.id || `${index + 1}`;
-
       const { staffElement, contentElement, controlsElement } = ensureElements({
         id,
         parentElement: element,
@@ -135,5 +134,5 @@ export function initABCScoreWithPlayer<T extends HTMLElement>(
         piano.render();
       }
     },
-  );
+  });
 }

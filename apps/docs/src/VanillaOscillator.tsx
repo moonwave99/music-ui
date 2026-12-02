@@ -47,7 +47,7 @@ export function VanillaOscillator() {
   }, []);
 
   return (
-    <div className="oscillators-wrapper" ref={ref}>
+    <div className="oscillators-wrapper" data-loading="lazy" ref={ref}>
       <div className="oscillators">
         {oscillators.map((oscillator, index) => (
           <div

@@ -1,6 +1,6 @@
 import {
-  ensureSelection,
   extractElementOptions,
+  initElements,
   type ElementOrSelector,
 } from "@music-ui/core";
 import {
@@ -24,6 +24,10 @@ export const DEFAULT_OPTIONS = {
   selection: "[data-abc-score]",
 } as const;
 
+export const DEFAULT_ELEMENT_OPTIONS = {
+  ...DEFAULT_ABC_SCORE_OPTIONS,
+} as const;
+
 /**
  * Initializes scores on the passed selection.
  * @param params The initialization params.
@@ -32,15 +36,17 @@ export function initABCScore<T extends HTMLElement>(
   params: Partial<InitABCScoreParams<T>> = {},
 ) {
   const { selection, abcOptions } = { ...DEFAULT_OPTIONS, ...params };
-  ensureSelection(selection).forEach((element) => {
-    const contentElement = element.querySelector<HTMLElement>(
-      `.${cssClasses.content}`,
-    );
-    new ABCScore({
-      content: contentElement?.textContent || "",
-      element: element.querySelector(`.${cssClasses.staff}`)!,
-      abcOptions,
-      ...extractElementOptions(element, DEFAULT_ABC_SCORE_OPTIONS),
-    }).render();
+  initElements({
+    selection,
+    init: (element: HTMLElement) => {
+      new ABCScore({
+        content:
+          element.querySelector<HTMLElement>(`.${cssClasses.content}`)
+            ?.textContent || "",
+        element: element.querySelector(`.${cssClasses.staff}`)!,
+        abcOptions,
+        ...extractElementOptions(element, DEFAULT_ELEMENT_OPTIONS),
+      }).render();
+    },
   });
 }

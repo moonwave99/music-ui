@@ -19,15 +19,21 @@ export function ensureSelection<T extends HTMLElement>(
   return [elementOrSelector as T];
 }
 
+export type ElementOptions = Record<
+  string,
+  string | number | boolean | undefined
+>;
+
 /**
  * Extracts data attributes from a given element out of a sample whitelist.
  * @param el The element to gather attributes from
  * @param baseOptions The whitelist of accepted data attributes and their relative types
  * @returns An object of the available attributes and their values
  */
-export function extractElementOptions<
-  T extends Record<string, string | number | boolean | undefined>,
->(el: HTMLElement, baseOptions: T): T {
+export function extractElementOptions<T extends ElementOptions>(
+  el: HTMLElement,
+  baseOptions: T,
+): T {
   const options = {} as Record<string, string | number | boolean | undefined>;
   Object.entries(baseOptions).forEach(([key, sample]) => {
     const value = el.dataset[key];
@@ -116,6 +122,38 @@ export function ensureElements({
     output[key] = element;
   });
   return output;
+}
+
+type InitElementsByLoadTypeParams<T extends HTMLElement> = {
+  selection: ElementOrSelector<T>;
+  init: (element: T, index: number, loadingType: "eager" | "lazy") => void;
+  options?: IntersectionObserverInit;
+};
+
+export function initElements<T extends HTMLElement>({
+  selection,
+  init,
+  options,
+}: InitElementsByLoadTypeParams<T>) {
+  const eager: T[] = [];
+  const lazy: T[] = [];
+
+  ensureSelection(selection).forEach((element) => {
+    (element.dataset.loading === "lazy" ? lazy : eager).push(element);
+  });
+
+  eager.forEach((element, index) => init(element, index, "eager"));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries
+      .filter((x) => x.isIntersecting)
+      .forEach((x, index) => init(x.target as T, index, "lazy"));
+  }, options);
+  lazy.forEach((element) => observer.observe(element));
+
+  return () => {
+    observer.disconnect();
+  };
 }
 
 /**

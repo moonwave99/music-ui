@@ -68,6 +68,7 @@ cc ee gg cc ee gg|dd ff aa dd ff [L:1/32]aaaa|
       showPiano: true,
       startOctave: 2,
       showOctaves: true,
+      loading: "lazy",
     },
     content: `
 T: Multiple Staves Test    

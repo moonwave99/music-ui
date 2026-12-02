@@ -22,6 +22,7 @@ export const DEFAULT_OPTIONS = {
 /**
  * Initializes oscillators on the passed selection.
  * @param params The initialization params.
+ * @returns The initialized oscillators
  */
 export function initOscillator<T extends HTMLElement>(
   params: Partial<InitOscillatorParams<T>> = {},
@@ -30,12 +31,12 @@ export function initOscillator<T extends HTMLElement>(
 
   isOscPlayer(player);
 
-  ensureSelection(selection).forEach((element, index) => {
+  return ensureSelection(selection).map((element, index) =>
     new Oscillator({
       player,
       element,
       id: `osc-${index + 1}`,
       ...extractElementOptions(element, DEFAULT_OSCILLATOR_PARAMS),
-    }).render();
-  });
+    }).render(),
+  );
 }
