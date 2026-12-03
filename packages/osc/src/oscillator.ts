@@ -1,4 +1,4 @@
-import type { OscPlayer } from "./OscPlayer";
+import type { OscPlayer, RampFrequencyToParams } from "./OscPlayer";
 
 const FREQUENCY_BOUNDS = [20, 20000] as const;
 
@@ -126,6 +126,15 @@ export class Oscillator {
    */
   getFrequency() {
     return this.frequency;
+  }
+  /**
+   * Ramps the frequency to the given value.
+   * @param params The ramp frequency value and the execution delay
+   * @returns The current Oscillator instance.
+   */
+  rampFrequencyTo(params: Omit<RampFrequencyToParams, "id">) {
+    this.player.rampFrequencyTo({ id: this.id, ...params });
+    return this;
   }
   /**
    * Renders the UI inside the current element.

@@ -33,13 +33,25 @@ type OscPlayerConstructors = {
  * @property fadeInTime The playback fade in time
  * @property fadeOutTime The playback fade out time
  */
-type OscPlayParams = {
+export type OscPlayParams = {
   id: string;
   frequency: number;
   duration: number;
   volume: number;
   fadeInTime?: number;
   fadeOutTime?: number;
+};
+
+/**
+ * The parameters accepted by the rampToFrequency function.
+ * @property id The oscillator id
+ * @property frequency The new frequency
+ * @property duration The ramp duration
+ */
+export type RampFrequencyToParams = {
+  id: string;
+  frequency: number;
+  duration: number;
 };
 
 const DEFAULT_MAX_VOICES = 2;
@@ -52,7 +64,7 @@ export class OscPlayer {
   private analyser: AnalyserNode;
   private data: Uint8Array<ArrayBuffer>;
   private oscillators: {
-    started: boolean;
+    id: string | null;
     osc: OscillatorNode;
     gain: GainNode;
     timeout: number;
@@ -78,12 +90,14 @@ export class OscPlayer {
     this.oscillators = Array.from({ length: voices }, () => {
       const osc = context.createOscillator();
       const gain = context.createGain();
+      gain.gain.value = 0;
       osc.connect(gain);
       gain.connect(this.analyser);
+      osc.start();
 
       return {
+        id: null,
         playing: false,
-        started: false,
         osc,
         gain,
         timeout: -1,
@@ -118,10 +132,10 @@ export class OscPlayer {
    * Clears all event listeners and future playback scheduled events.
    */
   destroy() {
-    this.oscillators.forEach(({ osc, gain, timeout, started }) => {
+    this.oscillators.forEach(({ osc, gain, timeout, id }) => {
       gain.disconnect();
       osc.disconnect();
-      if (started) {
+      if (id) {
         osc.stop();
       }
       clearTimeout(timeout);
@@ -141,20 +155,14 @@ export class OscPlayer {
     fadeInTime = DEFAULT_FADE_IN_TIME,
     fadeOutTime = DEFAULT_FADE_OUT_TIME,
   }: OscPlayParams) {
-    if (this.oscillators.every(({ timeout }) => timeout > -1)) {
-      console.warn("All oscillators are already playing");
-      this.eventEmitter.emit("noAvailableVoices", { id });
+    if (!this.checkAvailableVoices(id)) {
       return;
     }
     const { currentTime } = this.context;
     const oscillator = this.oscillators.find(({ timeout }) => timeout < 0)!;
     oscillator.osc.frequency.value = frequency;
 
-    if (!oscillator.started) {
-      oscillator.started = true;
-      oscillator.osc.start();
-    }
-
+    oscillator.id = id;
     oscillator.gain.gain.setValueAtTime(0, currentTime);
     oscillator.gain.gain.linearRampToValueAtTime(
       volume,
@@ -169,6 +177,7 @@ export class OscPlayer {
 
     oscillator.timeout = setTimeout(() => {
       oscillator.timeout = -1;
+      oscillator.id = null;
       this.eventEmitter.emit("finished", { id });
       if (this.oscillators.some(({ timeout }) => timeout === -1)) {
         return;
@@ -178,8 +187,34 @@ export class OscPlayer {
 
     return this;
   }
+  /**
+   * Ramps the frequency of the oscillator with given id to the passed value.
+   * Note: it does nothing if the oscillator is not playing.
+   * @param __namedParameters The expected parameters.
+   * @returns The current OscPlayer instance.
+   */
+  rampFrequencyTo({ id, frequency, duration }: RampFrequencyToParams) {
+    const oscillator = this.oscillators.find((x) => x.id === id);
+    if (!oscillator) {
+      console.warn(`Oscillator with id: ${id} is not playing`);
+      return this;
+    }
+    oscillator.osc.frequency.exponentialRampToValueAtTime(
+      frequency,
+      this.context.currentTime + duration,
+    );
+    return this;
+  }
   get [Symbol.toStringTag]() {
     return "OscPlayer";
+  }
+  private checkAvailableVoices(id: string) {
+    if (this.oscillators.every(({ timeout }) => timeout > -1)) {
+      console.warn("All oscillators are already playing");
+      this.eventEmitter.emit("noAvailableVoices", { id });
+      return false;
+    }
+    return true;
   }
 }
 
