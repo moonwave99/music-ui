@@ -65,6 +65,7 @@ export function ABCScoreWithPlayer({
   const originalTempo = score.info.bpm;
 
   const [scoreBpm, setScoreBpm] = useState(originalTempo);
+  const [clickedNotes, setClickedNotes] = useState<string[][]>([]);
   const {
     play,
     pause,
@@ -81,8 +82,9 @@ export function ABCScoreWithPlayer({
   const isCurrent = isCurrentScore(score);
 
   const onClick = useCallback(
-    ({ position }: OnABCClickParams) => {
+    ({ position, notes }: OnABCClickParams) => {
       if (!isCurrent) {
+        setClickedNotes(notes);
         return;
       }
       seekTo(position);
@@ -179,7 +181,7 @@ export function ABCScoreWithPlayer({
       </div>
       {showPiano ? (
         <Piano
-          notes={isCurrent ? joinVoices(playedNotes) : []}
+          notes={isCurrent ? joinVoices(playedNotes) : joinVoices(clickedNotes)}
           {...pianoOptions}
         />
       ) : null}

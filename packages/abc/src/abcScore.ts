@@ -4,7 +4,11 @@ import {
   ClickListenerAnalysis,
   type AbcVisualParams,
 } from "abcjs";
-import { extractIndentedInput, isTimeSignatureUnary } from "@music-ui/core";
+import {
+  extractIndentedInput,
+  isTimeSignatureUnary,
+  toScientificNotation,
+} from "@music-ui/core";
 import type { TransportPosition, TimeSignature } from "@music-ui/core";
 import { getCurrentNote, getNotePosition, getValueFromNote } from "./lib";
 
@@ -70,6 +74,7 @@ export const cssClasses = {
   barBox: "abcjs-bar-box",
   currentNote: "abcjs-current-note",
   selectedNote: "abcjs-note_selected",
+  noteHead: "abcjs-notehead[data-name]",
 } as const;
 
 /**
@@ -77,6 +82,8 @@ export const cssClasses = {
  */
 export type OnABCClickParams = {
   position: TransportPosition;
+  notes: string[][];
+  voice: number;
 };
 
 type BarBounds = Pick<DOMRect, "x" | "y" | "width" | "height">;
@@ -239,6 +246,7 @@ export class ABCScore {
     );
     return this;
   }
+
   private computeBarBounds() {
     const svgElement = this.getSVGElement()!;
     const bars = svgElement.querySelectorAll<SVGGElement>(".abcjs-bar");
@@ -308,7 +316,6 @@ export class ABCScore {
     if (!currentNote) {
       return;
     }
-
     svgElement
       .querySelectorAll(`.abcjs-v${voice}.${cssClasses.currentNote}`)
       .forEach((element) => element.classList.remove(cssClasses.currentNote));
@@ -356,7 +363,32 @@ export class ABCScore {
       const currentNote = x.selectableElement as unknown as SVGGElement;
       const position = getNotePosition(currentNote, this.getTimeSignature());
       this.updateCursor(currentNote);
-      this.onClick({ position });
+
+      for (let i = 0; i < this.voiceCount; i++) {
+        this.updateVoicePosition(position, i);
+      }
+
+      const notes = [
+        ...this.getSVGElement()!.querySelectorAll<SVGGElement>(
+          `.${cssClasses.currentNote} .${cssClasses.noteHead}`,
+        ),
+      ].reduce(
+        (memo, element) => {
+          const voice = getValueFromNote(
+            element.parentElement! as unknown as SVGGElement,
+            "abcjs-v",
+          );
+          const note = toScientificNotation(element.dataset.name!);
+          return memo.map((x, index) => (voice === index ? [...x, note] : x));
+        },
+        Array.from({ length: this.voiceCount }, () => []) as string[][],
+      );
+
+      this.onClick({
+        position,
+        notes,
+        voice: x.voice,
+      });
     };
 
     this.tune = renderAbc(this.element, this.content, {

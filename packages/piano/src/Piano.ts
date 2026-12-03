@@ -85,6 +85,7 @@ export class Piano {
   private options: PianoOptions;
   private element: HTMLElement;
   private rendered: boolean;
+  private groupedNotes: GroupedInput | null;
   /**
    * Creates a `Piano` instance.
    *
@@ -100,6 +101,7 @@ export class Piano {
     }
     this.element = element;
     this.rendered = false;
+    this.groupedNotes = null;
   }
   /**
    * Highlights the passed notes. Sets the corresponding note labels if passed.
@@ -121,7 +123,8 @@ export class Piano {
    */
   setNotes(notes: NoteInput, noteLabels?: NoteInput): Piano {
     this.clearNotes();
-    this._setNotes(parseNoteInput(notes, noteLabels));
+    this.groupedNotes = parseNoteInput(notes, noteLabels);
+    this._setNotes();
     return this;
   }
   /**
@@ -223,10 +226,13 @@ export class Piano {
     const { startOctave, octaves } = this.options;
     return Math.round((startOctave + octaves) / 2) + 1;
   }
-  private _setNotes(notes: GroupedInput): void {
+  private _setNotes(): void {
+    if (!this.groupedNotes) {
+      return;
+    }
     const middleOctave = this.getMiddleOctave();
     let octave = middleOctave;
-    notes.forEach(({ group, note, label }, index) => {
+    this.groupedNotes.forEach(({ group, note, label }, index) => {
       if (index > 0 && note.startsWith("C")) {
         octave++;
       }

@@ -1,5 +1,8 @@
 import md5 from "md5";
-import { scientificToAbcNotation } from "@tonaljs/abc-notation";
+import {
+  scientificToAbcNotation,
+  abcToScientificNotation,
+} from "@tonaljs/abc-notation";
 import dedent from "dedent";
 import { parseAbc, getAbcInfo, type ParseAbcOptions } from "../abcParser";
 import type {
@@ -34,6 +37,7 @@ export function getAbcScore({
   options,
 }: GetAbcScoreParams): Score {
   const { info, content } = parseAbc(input, options);
+
   return {
     id,
     info,
@@ -112,6 +116,12 @@ export function toAbcNotation(input: NoteInput): string {
     .join(" ");
 }
 
+export function toScientificNotation(input: NoteInput): string {
+  return (Array.isArray(input) ? input : input.split(" "))
+    .map(abcToScientificNotation)
+    .join(" ");
+}
+
 /**
  * Converts a scientific pitch notation input to the abc notation of the desired playback mode.
  * @example
@@ -129,6 +139,8 @@ export function withPlaybackMode(input: NoteInput, playbackMode: PlaybackMode) {
   return playbackMode === "block" ? `[${output}]6` : output;
 }
 
+const EMPTY_VOICE_PLACEHOLDER = "__EMPTY_VOICE_PLACEHOLDER__";
+
 /**
  * Joins an array of voices to a comma separated string in reverse order.
  * Needed to make the top voice (0-indexed) stay at the top when rendering on a Piano (right hand).
@@ -137,7 +149,7 @@ export function withPlaybackMode(input: NoteInput, playbackMode: PlaybackMode) {
  */
 export function joinVoices(voices: string[][]) {
   return voices
-    .map((notes) => notes.join(" "))
+    .map((notes) => (!notes.length ? EMPTY_VOICE_PLACEHOLDER : notes.join(" ")))
     .toReversed()
     .join(",");
 }

@@ -109,7 +109,8 @@ export function initABCScoreWithPlayer<T extends HTMLElement>(
       const abcScore = new ABCScore({
         content: score.content,
         element: staffElement!,
-        onClick: ({ position }) => {
+        onClick: ({ position, notes }) => {
+          piano?.setNotes(joinVoices(notes));
           if (player.getScore()?.id !== id) {
             return;
           }

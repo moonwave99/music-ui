@@ -221,7 +221,11 @@ describe("ABCScore - onClick handler", () => {
     });
     score.render();
     await user.click(wrapper.querySelector(".abcjs-n2")!);
-    expect(onClick).toHaveBeenCalledWith({ position: "0:2:0" });
+    expect(onClick).toHaveBeenCalledWith({
+      position: "0:2:0",
+      notes: [["G4"]],
+      voice: 0,
+    });
   });
 
   it("Gets called with the position of the clicked note - free tempo", async () => {
@@ -247,10 +251,18 @@ describe("ABCScore - onClick handler", () => {
     });
     score.render();
     await user.click(wrapper.querySelector(".abcjs-mm0.abcjs-n2")!);
-    expect(onClick).toHaveBeenCalledWith({ position: "2:0:0" });
+    expect(onClick).toHaveBeenCalledWith({
+      position: "2:0:0",
+      notes: [["G4"]],
+      voice: 0,
+    });
 
     await user.click(wrapper.querySelector(".abcjs-mm1.abcjs-n2")!);
-    expect(onClick).toHaveBeenCalledWith({ position: "6:0:0" });
+    expect(onClick).toHaveBeenCalledWith({
+      position: "6:0:0",
+      notes: [["A4"]],
+      voice: 0,
+    });
   });
 });
 
