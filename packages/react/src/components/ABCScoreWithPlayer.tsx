@@ -83,8 +83,8 @@ export function ABCScoreWithPlayer({
 
   const onClick = useCallback(
     ({ position, notes }: OnABCClickParams) => {
+      setClickedNotes(notes);
       if (!isCurrent) {
-        setClickedNotes(notes);
         return;
       }
       seekTo(position);
@@ -181,7 +181,11 @@ export function ABCScoreWithPlayer({
       </div>
       {showPiano ? (
         <Piano
-          notes={isCurrent ? joinVoices(playedNotes) : joinVoices(clickedNotes)}
+          notes={
+            isCurrent && playerStatus === "playing"
+              ? joinVoices(playedNotes)
+              : joinVoices(clickedNotes)
+          }
           {...pianoOptions}
         />
       ) : null}
